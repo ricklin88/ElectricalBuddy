@@ -41,3 +41,7 @@ th {
 .fade {
     opacity: 0.3;
 }
+
+.hidden-row {
+    display: none;
+}

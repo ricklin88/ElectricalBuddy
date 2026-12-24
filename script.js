@@ -43,6 +43,8 @@ conductors.forEach(function (conductor) {
 })
 
 const rows = document.querySelectorAll ('tr');
+const toggleTable2 = document.getElementById('toggleTable2');
+let showFullTable2 = false;
 
 function updateTable() {
     let suitableRow = null;
@@ -75,7 +77,7 @@ function updateTable() {
         })
         return;
     }
-    
+
     rows.forEach(function (row) {
     const amp = Number(row.dataset[temperatureInput.value]);
 
@@ -99,7 +101,36 @@ function updateTable() {
             row.classList.add('fade');
         }
     }); 
+
+    updateTableView();
 }
+
+function updateTableView() {
+    const selectedIndex = Array.from(rows).findIndex(function (row) {
+        return row.classList.contains('highlight');
+    });
+
+    rows.forEach(function (row, index) {
+        row.classList.remove('hidden-row');
+
+        if (
+            !showFullTable2 &&
+            selectedIndex !== -1 &&
+            Math.abs(index - selectedIndex) > 1
+        ) {
+            row.classList.add('hidden-row');
+        }
+    });
+
+    toggleTable2.textContent = showFullTable2
+        ? 'Show Selected Rows'
+        : 'Show Full Table';
+}
+
+toggleTable2.addEventListener('click', function () {
+    showFullTable2 = !showFullTable2;
+    updateTableView();
+});
 
 conductorSizeInput.addEventListener ('input', function () {
     demandInput.value = '';
@@ -113,4 +144,89 @@ demandInput.addEventListener('input', function (){
 
 temperatureInput.addEventListener ('change', function() {
     updateTable();
-})
+});
+
+
+const bondingConductors = [
+    { ocpd: 15, copper: '14', aluminum: '12' },
+    { ocpd: 20, copper: '12', aluminum: '10' },
+    { ocpd: 30, copper: '10', aluminum: '8' },
+    { ocpd: 60, copper: '10', aluminum: '8' }
+];
+
+const table16Body = document.getElementById('table16Body');
+
+bondingConductors.forEach(function (conductor) {
+    const row = document.createElement('tr');
+
+    row.dataset.ocpd = conductor.ocpd;
+
+    const ocpdCell = document.createElement('td');
+    ocpdCell.textContent = conductor.ocpd + ' A';
+    row.appendChild(ocpdCell);
+
+    const copperCell = document.createElement('td');
+    copperCell.textContent = conductor.copper + ' AWG';
+    row.appendChild(copperCell);
+
+    const aluminumCell = document.createElement('td');
+    aluminumCell.textContent = conductor.aluminum + ' AWG';
+    row.appendChild(aluminumCell);
+
+    table16Body.appendChild(row);
+});
+
+
+const ocpdInput = document.getElementById('ocpdInput');
+const bondingMaterialInput = document.getElementById('bondingMaterialInput');
+const bondingResult = document.getElementById('bondingResult');
+
+const table16Rows = table16Body.querySelectorAll('tr');
+
+function updateBondingTable() {
+    const ocpd = Number(ocpdInput.value);
+    const material = bondingMaterialInput.value;
+
+    bondingResult.textContent = '';
+
+    table16Rows.forEach(function (row) {
+        row.classList.remove('highlight');
+        row.classList.remove('fade');
+    });
+
+    if (ocpdInput.value === '') {
+        return;
+    }
+
+    let suitableRow = null;
+
+    table16Rows.forEach(function (row) {
+        if (Number(row.dataset.ocpd) >= ocpd &&
+            suitableRow === null) {
+            suitableRow = row;
+        }
+    });
+
+    if (suitableRow === null) {
+        bondingResult.textContent = 'No matching rating found.';
+        return;
+    }
+
+    suitableRow.classList.add('highlight');
+
+    table16Rows.forEach(function (row) {
+        if (row !== suitableRow) {
+            row.classList.add('fade');
+        }
+    });
+
+    const size = suitableRow.querySelectorAll('td')[
+        material === 'copper' ? 1 : 2
+    ].textContent;
+
+    bondingResult.textContent =
+        'For ' + ocpd + ' A OCPD (' + material + '): ' + size;
+}
+
+ocpdInput.addEventListener('input', updateBondingTable);
+bondingMaterialInput.addEventListener('change', updateBondingTable);
