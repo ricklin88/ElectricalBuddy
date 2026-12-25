@@ -44,6 +44,7 @@ conductors.forEach(function (conductor) {
 
 const rows = document.querySelectorAll ('tr');
 const toggleTable2 = document.getElementById('toggleTable2');
+const resetTable2 = document.getElementById('restTable2');
 let showFullTable2 = false;
 
 function updateTable() {
@@ -105,6 +106,10 @@ function updateTable() {
     updateTableView();
 }
 
+
+/*Remember how findIndex() works:
+- Returns 0, 1, 2, 3... when it finds a match.
+- Returns -1 when it cannot find a match.*/
 function updateTableView() {
     const selectedIndex = Array.from(rows).findIndex(function (row) {
         return row.classList.contains('highlight');
@@ -125,7 +130,7 @@ function updateTableView() {
     toggleTable2.textContent = showFullTable2
         ? 'Show Selected Rows'
         : 'Show Full Table';
-}
+};
 
 toggleTable2.addEventListener('click', function () {
     showFullTable2 = !showFullTable2;
@@ -146,6 +151,17 @@ temperatureInput.addEventListener ('change', function() {
     updateTable();
 });
 
+resetTable2.addEventListener('click',function(){
+    conductorSizeInput.value = '';
+    demandInput.value = '';
+    temperatureInput.value = 'amp60';
+    result.textContent = '';
+    rows.forEach(function (row) {
+        row.classList.remove('highlight');
+        row.classList.remove('fade');
+        row.classList.remove('hidden-row');
+    })
+});
 
 const bondingConductors = [
     { ocpd: 15, copper: '14', aluminum: '12' },
