@@ -261,6 +261,7 @@ const currentInput = document.getElementById('currentInput');
 const lengthInput = document.getElementById('lengthInput');
 const materialInput = document.getElementById('materialInput');
 const conductorInput = document.getElementById('conductorInput');
+const powerFactorInput = document.getElementById('powerFactorInput');
 
 const calculateVoltageDrop = document.getElementById('calculateVoltageDrop');
 const voltageDropValue = document.getElementById('voltageDropValue');
@@ -284,6 +285,9 @@ conductorResistance.forEach(function (conductor) {
 
 calculateVoltageDrop.addEventListener('click', function () {
 
+    voltageDropValue.textContent = '';
+    voltageDropPercentage.textContent = '';
+
     if (
     voltageInput.value === '' ||
     currentInput.value === '' ||
@@ -293,26 +297,57 @@ calculateVoltageDrop.addEventListener('click', function () {
     voltageDropValue.textContent = 'Please complete all fields.';
     return;
     }
+
+    if (
+        !['single', 'three'].includes(phaseInput.value) ||
+        !['copper', 'aluminum'].includes(materialInput.value)
+    ) {
+        voltageDropValue.textContent = 'Invalid phase or material selection.';
+        return;
+    }
+
     const phase = phaseInput.value;
     const voltage = Number(voltageInput.value);
     const current = Number(currentInput.value);
     const length = Number(lengthInput.value);
     const material = materialInput.value;
     const size = conductorInput.value;
+    const powerFactor = Number(powerFactorInput.value);
 
-    if (voltage <= 0 || current <= 0 || length <= 0) {
-    voltageDropValue.textContent = 'Please enter values greater than zero.';
-    return;
-}
+    if (
+        !Number.isFinite(voltage) ||
+        !Number.isFinite(current) ||
+        !Number.isFinite(length) ||
+        !Number.isFinite(powerFactor) ||
+        voltage <= 0 ||
+        current <= 0 ||
+        length <= 0 ||
+        powerFactor <= 0 ||
+        powerFactor > 1
+    ) {
+        voltageDropValue.textContent = 'Please enter valid numbers greater than zero.';
+        return;
+    }
 
-const selectedConductor = conductorResistance.find(function (conductor) {
-    return conductor.size === size;
-});
+    const selectedConductor = conductorResistance.find(function (conductor) {
+        return conductor.size === size;
+    });
 
-if (!selectedConductor) {
-    voltageDropValue.textContent = 'Please select a valid conductor size.';
-    return;
-}
-    voltageDropValue.textContent = `Voltage: ${voltage} V`;
-    voltageDropPercentage.textContent = `Current: ${current} A`;
+    if (!selectedConductor) {
+        voltageDropValue.textContent = 'Please select a valid conductor size.';
+        return;
+    }
+
+    const resistance = selectedConductor[material];
+
+    if (!Number.isFinite(resistance) || resistance <= 0) {
+        voltageDropValue.textContent = 'Resistance data unavailable.';
+        return;
+    }
+
+    const voltageDrop = (2 * length * current * resistance) / 1000;
+    const voltageDropPercent = (voltageDrop / voltage) * 100;
+
+    voltageDropValue.textContent = `Voltage Drop: ${voltageDrop.toFixed(2)} V`;
+    voltageDropPercentage.textContent = `Voltage Drop: ${voltageDropPercent.toFixed(2)} %`;
 });
