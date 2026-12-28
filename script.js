@@ -283,6 +283,16 @@ conductorResistance.forEach(function (conductor) {
 });
 
 calculateVoltageDrop.addEventListener('click', function () {
+
+    if (
+    voltageInput.value === '' ||
+    currentInput.value === '' ||
+    lengthInput.value === '' ||
+    conductorInput.value === ''
+    ) {
+    voltageDropValue.textContent = 'Please complete all fields.';
+    return;
+    }
     const phase = phaseInput.value;
     const voltage = Number(voltageInput.value);
     const current = Number(currentInput.value);
@@ -290,8 +300,19 @@ calculateVoltageDrop.addEventListener('click', function () {
     const material = materialInput.value;
     const size = conductorInput.value;
 
-    console.log(phase, voltage, current, length, material, size);
+    if (voltage <= 0 || current <= 0 || length <= 0) {
+    voltageDropValue.textContent = 'Please enter values greater than zero.';
+    return;
+}
 
+const selectedConductor = conductorResistance.find(function (conductor) {
+    return conductor.size === size;
+});
+
+if (!selectedConductor) {
+    voltageDropValue.textContent = 'Please select a valid conductor size.';
+    return;
+}
     voltageDropValue.textContent = `Voltage: ${voltage} V`;
     voltageDropPercentage.textContent = `Current: ${current} A`;
 });
