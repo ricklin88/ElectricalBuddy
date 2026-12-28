@@ -44,7 +44,7 @@ conductors.forEach(function (conductor) {
 
 const rows = document.querySelectorAll ('tr');
 const toggleTable2 = document.getElementById('toggleTable2');
-const resetTable2 = document.getElementById('restTable2');
+const resetTable2 = document.getElementById('resetTable2');
 let showFullTable2 = false;
 
 function updateTable() {
@@ -57,13 +57,15 @@ function updateTable() {
     });
 
     const demand = Number(demandInput.value);
-    if (demandInput.value !== " " && demand < 0) {
+    if (demandInput.value !== "" && demand < 0) {
         result.textContent = 'Demand cannot be negative';
         return;
     }
 
     const selectedSize = conductorSizeInput.value;
     if (demandInput.value === '' && selectedSize === '') {
+        showFullTable2 = true;
+        updateTableView();
         return;
     }
 
@@ -76,6 +78,7 @@ function updateTable() {
                 row.classList.add('fade');
             }
         })
+        updateTableView();
         return;
     }
 
@@ -142,25 +145,28 @@ conductorSizeInput.addEventListener ('input', function () {
     updateTable();
 });
 
-demandInput.addEventListener('input', function (){
+demandInput.addEventListener ('input', function (){
     conductorSizeInput.value = '';
     updateTable();
 });
 
-temperatureInput.addEventListener ('change', function() {
+temperatureInput.addEventListener('change', function() {
     updateTable();
 });
 
-resetTable2.addEventListener('click',function(){
+resetTable2.addEventListener ('click', function () {
     conductorSizeInput.value = '';
     demandInput.value = '';
     temperatureInput.value = 'amp60';
     result.textContent = '';
+
+    showFullTable2 = true;
+
     rows.forEach(function (row) {
-        row.classList.remove('highlight');
-        row.classList.remove('fade');
-        row.classList.remove('hidden-row');
-    })
+        row.classList.remove('highlight', 'fade', 'hidden-row');
+    });
+
+    toggleTable2.textContent = 'Show Selected Rows';
 });
 
 const bondingConductors = [
@@ -246,3 +252,46 @@ function updateBondingTable() {
 
 ocpdInput.addEventListener('input', updateBondingTable);
 bondingMaterialInput.addEventListener('change', updateBondingTable);
+
+/* Voltage Drop Section Below */
+
+const phaseInput = document.getElementById('phaseInput');
+const voltageInput = document.getElementById('voltageInput');
+const currentInput = document.getElementById('currentInput');
+const lengthInput = document.getElementById('lengthInput');
+const materialInput = document.getElementById('materialInput');
+const conductorInput = document.getElementById('conductorInput');
+
+const calculateVoltageDrop = document.getElementById('calculateVoltageDrop');
+const voltageDropValue = document.getElementById('voltageDropValue');
+const voltageDropPercentage = document.getElementById('voltageDropPercentage');
+
+const conductorResistance = [
+    { size: '14', copper: 0, aluminum: 0 },
+    { size: '12', copper: 0, aluminum: 0 },
+    { size: '10', copper: 0, aluminum: 0 },
+    { size: '8', copper: 0, aluminum: 0 }
+];
+
+conductorResistance.forEach(function (conductor) {
+    const option = document.createElement('option');
+
+    option.value = conductor.size;
+    option.textContent = conductor.size;
+
+    conductorInput.appendChild(option);
+});
+
+calculateVoltageDrop.addEventListener('click', function () {
+    const phase = phaseInput.value;
+    const voltage = Number(voltageInput.value);
+    const current = Number(currentInput.value);
+    const length = Number(lengthInput.value);
+    const material = materialInput.value;
+    const size = conductorInput.value;
+
+    console.log(phase, voltage, current, length, material, size);
+
+    voltageDropValue.textContent = `Voltage: ${voltage} V`;
+    voltageDropPercentage.textContent = `Current: ${current} A`;
+});

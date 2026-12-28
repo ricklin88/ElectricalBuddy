@@ -99,6 +99,61 @@
             </table>
         </section>
 
+        <section id="voltageDropSection">
+            <h2>Voltage Drop Calculator</h2>
+
+            <div class="calculator-inputs">
+
+                <div class="input-group">
+                    <label for="phaseInput">System Phase</label>
+                    <select id="phaseInput">
+                        <option value="single">Single Phase</option>
+                        <option value="three">Three Phase</option>
+                    </select>                    
+                </div>
+
+                <div class="input-group">
+                    <label for="voltageInput">System Voltage (V)</label>
+                    <input type="number" id="voltageInput" placeholder="e.g. 120">
+                </div>
+                
+                <div class="input-group">
+                    <label for="currentInput">Load Current (A)</label>
+                    <input type="number" id="currentInput" placeholder="e.g. 30">
+                </div>
+            
+            
+                <div class="input-group">
+                    <label for="lengthInput">Conductor Length (m)</label>
+                    <input type="number" id="lengthInput" placeholder="e.g. 30">
+                </div>
+
+                <div class="input-group">
+                    <label for="materialInput">Conductor Material</label>
+                    <select id="materialInput">
+                        <option value="copper">Copper</option>
+                        <option value="aluminum">Aluminum</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="conductorInput">Conductor Size</label>
+                    <select id="conductorInput">
+                        <option value="">Select Size</option>
+                    </select>
+                </div>
+
+                <button id="calculateVoltageDrop">Calculate Voltage Drop</button>
+
+            </div>
+
+            <div class="voltageDropResult">
+                <p id="voltageDropValue">`Voltage Drop: -- V</p>
+                <p id="voltageDropPercentage">Voltage Drop: -- %</p>
+            </div>
+        </section>
+
+
     </main>
 
 </body>
