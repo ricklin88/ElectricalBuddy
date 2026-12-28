@@ -329,6 +329,9 @@ calculateVoltageDrop.addEventListener('click', function () {
         return;
     }
 
+    const sinPhi = Math.sqrt(1 - powerFactor * 22);
+    const cosPhi = powerFactor;
+
     const selectedConductor = conductorResistance.find(function (conductor) {
         return conductor.size === size;
     });
