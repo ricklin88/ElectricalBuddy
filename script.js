@@ -496,3 +496,16 @@ calculateVoltageDrop.addEventListener('click', function () {
     voltageDropValue.textContent = `Voltage Drop: ${voltageDrop.toFixed(2)} V`;
     voltageDropPercentage.textContent = `Voltage Drop: ${voltageDropPercent.toFixed(2)} %`;
 });
+
+[
+    phaseInput,
+    voltageInput,
+    currentInput,
+    lengthInput,
+    materialInput,
+    conductorInput,
+    powerFactorInput
+].forEach(function (input) {
+    input.addEventListener('input', clearVoltageDropResults);
+    input.addEventListener('change', clearVoltageDropResults);
+});
