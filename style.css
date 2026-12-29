@@ -45,3 +45,12 @@ th {
 .hidden-row {
     display: none;
 }
+
+/* VD Section Starts Here*/
+
+.calculator-note {
+    font-size: 0.85rem;
+    color: #777;
+    margin-top: 10px;
+    line-height: 1.5;
+}

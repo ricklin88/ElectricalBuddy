@@ -268,11 +268,97 @@ const voltageDropValue = document.getElementById('voltageDropValue');
 const voltageDropPercentage = document.getElementById('voltageDropPercentage');
 
 const conductorResistance = [
-    { size: '14', copper: 0, aluminum: 0 },
-    { size: '12', copper: 0, aluminum: 0 },
-    { size: '10', copper: 0, aluminum: 0 },
-    { size: '8', copper: 0, aluminum: 0 }
-];
+    {
+        size: '14',
+        copper: { resistance: 10.711, reactance: 0.190 },
+        aluminum: null
+    },
+    {
+        size: '12',
+        copper: { resistance: 6.768, reactance: 0.177 },
+        aluminum: null
+    },
+    {
+        size: '10',
+        copper: { resistance: 4.236, reactance: 0.164 },
+        aluminum: null
+    },
+    {
+        size: '8',
+        copper: { resistance: 2.657, reactance: 0.171 },
+        aluminum: null
+    },
+    {
+        size: '6',
+        copper: { resistance: 1.673, reactance: 0.167 },
+        aluminum: null
+    },
+    {
+        size: '4',
+        copper: { resistance: 1.050, reactance: 0.157 },
+        aluminum: null
+    },
+    {
+        size: '3',
+        copper: { resistance: 0.833, reactance: 0.154 },
+        aluminum: null
+    },
+    {
+        size: '2',
+        copper: { resistance: 0.659, reactance: 0.148 },
+        aluminum: null
+    },
+    {
+        size: '1',
+        copper: { resistance: 0.522, reactance: 0.151 },
+        aluminum: null
+    },
+    {
+        size: '1/0',
+        copper: { resistance: 0.417, reactance: 0.144 },
+        aluminum: null
+    },
+    {
+        size: '2/0',
+        copper: { resistance: 0.331, reactance: 0.141 },
+        aluminum: null
+    },
+    {
+        size: '3/0',
+        copper: { resistance: 0.263, reactance: 0.138 },
+        aluminum: null
+    },
+    {
+        size: '4/0',
+        copper: { resistance: 0.209, reactance: 0.135 },
+        aluminum: null
+    },
+    {
+        size: '250',
+        copper: { resistance: 0.174, reactance: 0.135 },
+        aluminum: null
+    },
+    {
+        size: '350',
+        copper: { resistance: 0.128, reactance: 0.131 },
+        aluminum: null
+    },
+    {
+        size: '500',
+        copper: { resistance: 0.095, reactance: 0.128 },
+        aluminum: null
+    },
+    {
+        size: '750',
+        copper: { resistance: 0.075, reactance: 0.125 },
+        aluminum: null
+    },
+    {
+        size: '1000',
+        copper: { resistance: 0.062, reactance: 0.121 },
+        aluminum: null
+    }
+    ];
 
 conductorResistance.forEach(function (conductor) {
     const option = document.createElement('option');
@@ -292,7 +378,8 @@ calculateVoltageDrop.addEventListener('click', function () {
     voltageInput.value === '' ||
     currentInput.value === '' ||
     lengthInput.value === '' ||
-    conductorInput.value === ''
+    conductorInput.value === '' ||
+    powerFactorInput.value === ''
     ) {
     voltageDropValue.textContent = 'Please complete all fields.';
     return;
@@ -329,9 +416,6 @@ calculateVoltageDrop.addEventListener('click', function () {
         return;
     }
 
-    const sinPhi = Math.sqrt(1 - powerFactor * 22);
-    const cosPhi = powerFactor;
-
     const selectedConductor = conductorResistance.find(function (conductor) {
         return conductor.size === size;
     });
@@ -341,14 +425,37 @@ calculateVoltageDrop.addEventListener('click', function () {
         return;
     }
 
-    const resistance = selectedConductor[material];
+    const conductorData = selectedConductor[material];
 
-    if (!Number.isFinite(resistance) || resistance <= 0) {
-        voltageDropValue.textContent = 'Resistance data unavailable.';
+    if (!conductorData) {
+        voltageDropValue.textContent = 'Data unavailable for this material.';
         return;
     }
 
-    const voltageDrop = (2 * length * current * resistance) / 1000;
+    const resistance = conductorData.resistance;
+    const reactance = conductorData.reactance;
+
+    if (
+        !Number.isFinite(resistance) ||
+        !Number.isFinite(reactance) ||
+        resistance <= 0 ||
+        reactance <= 0
+    ) {
+        voltageDropValue.textContent = 'Conductor data unavailable.';
+        return;
+    }
+
+    const sinPhi = Math.sqrt(1 - powerFactor ** 2);
+    const cosPhi = powerFactor;
+
+    const selectedResistance = resistance * cosPhi;
+    const selectedReactance = reactance * sinPhi;
+
+    const impedanceComponent = selectedResistance + selectedReactance;
+
+    const phaseMultiplier = phase === 'single' ? 2 : Math.sqrt(3);
+
+    const voltageDrop = (phaseMultiplier * length * current * impedanceComponent) / 1000;
     const voltageDropPercent = (voltageDrop / voltage) * 100;
 
     voltageDropValue.textContent = `Voltage Drop: ${voltageDrop.toFixed(2)} V`;
