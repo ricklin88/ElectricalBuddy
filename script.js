@@ -269,6 +269,11 @@ const voltageDropValue = document.getElementById('voltageDropValue');
 const voltageDropPercentage = document.getElementById('voltageDropPercentage');
 const dataSource = document.getElementById('dataSource');
 
+function clearVoltageDropResults() {
+    voltageDropValue.textContent = '';
+    voltageDropPercentage.textContent = '';
+    dataSource.textContent = '';
+}
 
 const conductorResistance = [
     {
@@ -428,14 +433,19 @@ calculateVoltageDrop.addEventListener('click', function () {
         !Number.isFinite(voltage) ||
         !Number.isFinite(current) ||
         !Number.isFinite(length) ||
-        !Number.isFinite(powerFactor) ||
-        voltage <= 0 ||
-        current <= 0 ||
-        length <= 0 ||
-        powerFactor <= 0 ||
-        powerFactor > 1
+        !Number.isFinite(powerFactor)
     ) {
-        voltageDropValue.textContent = 'Please enter valid numbers greater than zero.';
+        voltageDropValue.textContent = 'Please enter valid numeric values.';
+        return;
+    }
+
+    if (voltage <= 0 || current <= 0 || length <= 0) {
+        voltageDropValue.textContent = 'Voltage, current and length must be greater than zero.';
+        return;
+    }
+
+    if (powerFactor <= 0 || powerFactor > 1) {
+        voltageDropValue.textContent = 'Power factor must be greater than 0 and no greater than 1.';
         return;
     }
 
@@ -455,7 +465,6 @@ calculateVoltageDrop.addEventListener('click', function () {
         return;
     }
 
-    dataSource.textContent = `Data source: ${selectedConductor.source}`;
     const resistance = conductorData.resistance;
     const reactance = conductorData.reactance;
 
@@ -469,6 +478,7 @@ calculateVoltageDrop.addEventListener('click', function () {
         return;
     }
 
+    dataSource.textContent = `Data source: ${selectedConductor.source}`;
     const sinPhi = Math.sqrt(1 - powerFactor ** 2);
     const cosPhi = powerFactor;
 
@@ -482,7 +492,7 @@ calculateVoltageDrop.addEventListener('click', function () {
     const voltageDrop = (phaseMultiplier * length * current * impedanceComponent) / 1000;
     const voltageDropPercent = (voltageDrop / voltage) * 100;
 
-    dataSource.textContent = `Source: ${conductorSource}`
+
     voltageDropValue.textContent = `Voltage Drop: ${voltageDrop.toFixed(2)} V`;
     voltageDropPercentage.textContent = `Voltage Drop: ${voltageDropPercent.toFixed(2)} %`;
 });
