@@ -267,125 +267,145 @@ const powerFactorInput = document.getElementById('powerFactorInput');
 const calculateVoltageDrop = document.getElementById('calculateVoltageDrop');
 const voltageDropValue = document.getElementById('voltageDropValue');
 const voltageDropPercentage = document.getElementById('voltageDropPercentage');
+const voltageAtLoad = document.getElementById('voltageAtLoad');
 const dataSource = document.getElementById('dataSource');
 
 function clearVoltageDropResults() {
     voltageDropValue.textContent = '';
     voltageDropPercentage.textContent = '';
+    voltageAtLoad.textContent = '';
     dataSource.textContent = '';
 }
+
 
 const conductorResistance = [
     {
         size: '14',
         copper: { resistance: 10.711, reactance: 0.190 },
         aluminum: null,
-        source: 'Southwire SPEC 22060'
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: null
     },
     {
         size: '12',
         copper: { resistance: 6.768, reactance: 0.177 },
         aluminum: null,
-        source: 'Southwire SPEC 22060'
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: null
     },
     {
         size: '10',
         copper: { resistance: 4.236, reactance: 0.164 },
         aluminum: null,
-        source: 'Southwire SPEC 22060'
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: null
     },
     {
         size: '8',
         copper: { resistance: 2.657, reactance: 0.171 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 4.377, reactance: 0.171 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '6',
         copper: { resistance: 1.673, reactance: 0.167 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 2.756, reactance: 0.167 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '4',
         copper: { resistance: 1.050, reactance: 0.157 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 1.732, reactance: 0.157 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '3',
         copper: { resistance: 0.833, reactance: 0.154 },
         aluminum: null,
-        source: 'Southwire SPEC 22060'
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: null
     },
     {
         size: '2',
         copper: { resistance: 0.659, reactance: 0.148 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 1.086, reactance: 0.148 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '1',
         copper: { resistance: 0.522, reactance: 0.151 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 0.863, reactance: 0.151 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '1/0',
         copper: { resistance: 0.417, reactance: 0.144 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 0.682, reactance: 0.144 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '2/0',
         copper: { resistance: 0.331, reactance: 0.141 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 0.545, reactance: 0.141 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '3/0',
         copper: { resistance: 0.263, reactance: 0.138 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 0.430, reactance: 0.138 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '4/0',
         copper: { resistance: 0.209, reactance: 0.135 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 0.344, reactance: 0.135 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '250',
         copper: { resistance: 0.174, reactance: 0.135 },
-        aluminum: null,
-        source: 'Southwire SPEC 10002'
+        aluminum: { resistance: 0.285, reactance: 0.135 },
+        copperSource: 'Southwire SPEC 10002',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '350',
         copper: { resistance: 0.128, reactance: 0.131 },
-        aluminum: null,
-        source: 'Southwire SPEC 22060'
+        aluminum: { resistance: 0.210, reactance: 0.131 },
+        copperSource: 'Southwire SPEC 22060',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '500',
         copper: { resistance: 0.095, reactance: 0.128 },
-        aluminum: null,
-        source: 'Southwire SPEC 10002'
+        aluminum: { resistance: 0.148, reactance: 0.128 },
+        copperSource: 'Southwire SPEC 10002',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '750',
         copper: { resistance: 0.075, reactance: 0.125 },
-        aluminum: null,
-        source: 'Southwire SPEC 10002'
+        aluminum: { resistance: 0.098, reactance: 0.125 },
+        copperSource: 'Southwire SPEC 10002',
+        aluminumSource: 'Southwire SPEC 10015'
     },
     {
         size: '1000',
         copper: { resistance: 0.062, reactance: 0.121 },
-        aluminum: null,
-        source: 'Southwire SPEC 10002'
+        aluminum: { resistance: 0.075, reactance: 0.121 },
+        copperSource: 'Southwire SPEC 10002',
+        aluminumSource: 'Southwire SPEC 10015'
     }
 ];
-
 
 conductorResistance.forEach(function (conductor) {
     const option = document.createElement('option');
@@ -428,6 +448,7 @@ calculateVoltageDrop.addEventListener('click', function () {
     const material = materialInput.value;
     const size = conductorInput.value;
     const powerFactor = Number(powerFactorInput.value);
+    
 
     if (
         !Number.isFinite(voltage) ||
@@ -459,6 +480,7 @@ calculateVoltageDrop.addEventListener('click', function () {
     }
 
     const conductorData = selectedConductor[material];
+    const selectedSource = material === 'copper' ? selectedConductor.copperSource : selectedConductor.aluminumSource;
 
     if (!conductorData) {
         voltageDropValue.textContent = 'Data unavailable for this material.';
@@ -478,7 +500,7 @@ calculateVoltageDrop.addEventListener('click', function () {
         return;
     }
 
-    dataSource.textContent = `Data source: ${selectedConductor.source}`;
+    dataSource.textContent = `Data source: ${selectedSource}`;
     const sinPhi = Math.sqrt(1 - powerFactor ** 2);
     const cosPhi = powerFactor;
 
@@ -491,10 +513,12 @@ calculateVoltageDrop.addEventListener('click', function () {
 
     const voltageDrop = (phaseMultiplier * length * current * impedanceComponent) / 1000;
     const voltageDropPercent = (voltageDrop / voltage) * 100;
+    const loadVoltage = voltage - voltageDrop;
 
 
     voltageDropValue.textContent = `Voltage Drop: ${voltageDrop.toFixed(2)} V`;
-    voltageDropPercentage.textContent = `Voltage Drop: ${voltageDropPercent.toFixed(2)} %`;
+    voltageDropPercentage.textContent = `Voltage Drop Percentage: ${voltageDropPercent.toFixed(2)} %`;
+    voltageAtLoad.textContent = `Estimated Voltage at Load: ${loadVoltage.toFixed(2)} V`;
 });
 
 [
